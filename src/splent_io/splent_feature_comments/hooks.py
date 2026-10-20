@@ -25,8 +25,12 @@ def post_comments(post):
 
 
 def comments_sidebar_link():
-    """Sidebar entry for the moderation screen, with the pending count."""
-    if not has_role(*PANEL_ROLES):
+    """Sidebar entry for the moderation screen, with the pending count.
+
+    Drawn for the accounts the screen lets in. Asking with the endpoint the
+    link opens makes it follow an access policy another feature registers.
+    """
+    if not has_role(*PANEL_ROLES, endpoint="comments.admin_index"):
         return ""
     active = (
         "active"

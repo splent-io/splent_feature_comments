@@ -33,8 +33,16 @@ def _create_post(app):
 
 def test_create_without_fields_redirects_back(test_client):
     """POST /comments/<post_id> flashes and redirects when fields are missing."""
-    response = test_client.post("/comments/1", data={})
-    assert response.status_code == 302
+    app = test_client.application
+    previous_secret = _disable_captcha(app)
+    post_id = _create_post(app)
+    try:
+        response = test_client.post(f"/comments/{post_id}", data={})
+        assert response.status_code == 302
+        with app.app_context():
+            assert Comment.query.count() == 0
+    finally:
+        app.config["TURNSTILE_SECRET_KEY"] = previous_secret
 
 
 def test_index_route_does_not_exist(test_client):

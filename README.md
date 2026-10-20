@@ -25,13 +25,25 @@ approved or deleted.
 The screens under `/admin/comments` open for the accounts whose role is
 `admin` or `staff`, the same pair the admin dashboard lets in. Any other
 signed-in account gets 403 and does not see the Comments link in the
-sidebar, and an anonymous visitor is sent to log in. Leaving a comment
-stays open to everyone.
+sidebar, and an anonymous visitor is sent to log in. Leaving a comment stays
+open to everyone.
 
-A product cannot change these roles. There is no setting for them, and a
-refinement cannot loosen them either, because it may add routes to this
-feature but never replace one of its own. To let a person moderate, give
-their account the staff role.
+There is no setting for these roles, and a refinement cannot replace the
+views that check them, because it may add routes to this feature but never
+replace one of its own. Another feature can decide for these screens with an
+access policy registered for the prefix `comments.admin`
+(`register_access_policy`, splent_framework 1.20.0). The framework asks the
+policy before the roles. It answers True to let an account in, False to
+refuse it, or None to leave the decision to the roles, and the sidebar link
+follows the same answer. That is the way to let a group of accounts manage
+only this section, for example the people who moderate the blog, without
+giving them a panel role.
+See [Access control](https://docs.splent.io/framework/access-control).
+
+Without such a feature, give the person's account the staff role. Staff
+opens every panel screen that asks for `PANEL_ROLES`, not only this one, so
+a person who should moderate nothing but the comments needs a policy
+instead.
 
 ```bash
 splent feature:auth set-role someone@example.com staff

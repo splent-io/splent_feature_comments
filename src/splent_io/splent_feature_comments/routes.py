@@ -1,4 +1,4 @@
-from flask import flash, redirect, render_template, request, url_for
+from flask import abort, flash, redirect, render_template, request, url_for
 from flask_babel import gettext as _
 
 from splent_io.splent_feature_comments import comments_bp
@@ -16,6 +16,7 @@ from splent_framework.settings.settings_schema import get_config
 PANEL_ROLES = ("admin", "staff")
 
 comments_service = service_proxy("CommentsService")
+post_service = service_proxy("PostService")
 
 
 # =====================================================================
@@ -23,13 +24,25 @@ comments_service = service_proxy("CommentsService")
 # =====================================================================
 @comments_bp.route("/comments/<int:post_id>", methods=["POST"])
 def create(post_id):
-    # Let any listener (a captcha provider, a spam filter…) veto the submission.
-    # comments knows nothing about captchas — they connect to this signal.
+    # The form only shows on a post the public can read and that still takes
+    # comments, but the route is reachable without the form. A missing,
+    # draft or scheduled post answers 404, as its permalink does, so a direct
+    # POST cannot publish a comment where nobody can see the post.
+    post = post_service.get_by_id(post_id)
+    if not post_service.is_public(post):
+        abort(404)
+    if post.comment_status == "closed":
+        flash(_("Comments are closed on this post."), "danger")
+        return redirect(request.referrer or url_for("post.index"))
+
+    # Let any listener (a captcha provider, a spam filter...) veto the
+    # submission. comments knows nothing about captchas. They connect to
+    # this signal.
     results = comment_submitting.send(
         None, post_id=post_id, form=request.form, remoteip=request.remote_addr
     )
     if any(value is False for _, value in results):
-        flash("Spam check failed — please try again.", "danger")
+        flash(_("Spam check failed, please try again."), "danger")
         return redirect(request.referrer or url_for("post.index"))
 
     name = (request.form.get("author_name") or "").strip()
