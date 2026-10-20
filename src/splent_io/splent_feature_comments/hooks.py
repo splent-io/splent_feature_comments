@@ -14,6 +14,11 @@ def post_comments(post):
     submission form (with a Turnstile widget if cloudflare is installed).
     The form's moderation note follows the auto_approve setting, so the page
     never promises moderation a panel switch has turned off.
+
+    The form shows only on a post the public can read, asked through the post
+    feature's own check, because the route it posts to answers 404 for any
+    other. The panel's preview of a draft or a scheduled post draws the
+    thread without it.
     """
     comments = service_proxy("CommentsService").approved_for(post.id)
     return render_template(
@@ -21,6 +26,7 @@ def post_comments(post):
         post=post,
         comments=comments,
         cfg=get_config("comments"),
+        post_is_public=service_proxy("PostService").is_public(post),
     )
 
 

@@ -12,10 +12,11 @@ product starts. What this feature provides and requires is listed in the
 
 Visitor comments on the posts of the `post` feature. The thread and its form
 are drawn into each post through the `post.comments` hook, and the form
-posts to `/comments/<post_id>`. A new comment waits for moderation unless
-`COMMENTS_AUTO_APPROVE`, or the Comments settings panel, publishes it at
-once. A captcha feature can veto a submission through the
-`comment-submitting` signal.
+posts to `/comments/<post_id>`. The form shows only on a post the public can
+read, as the post feature's `PostService.is_public` decides. A new comment
+waits for moderation unless `COMMENTS_AUTO_APPROVE`, or the Comments
+settings panel, publishes it at once. A captcha feature can veto a
+submission through the `comment-submitting` signal.
 
 The panel moderates the comments at `/admin/comments`, where they are
 approved or deleted.
@@ -26,7 +27,9 @@ The screens under `/admin/comments` open for the accounts whose role is
 `admin` or `staff`, the same pair the admin dashboard lets in. Any other
 signed-in account gets 403 and does not see the Comments link in the
 sidebar, and an anonymous visitor is sent to log in. Leaving a comment stays
-open to everyone.
+open to everyone, signed in or not, on a post the public can read whose
+comments are open. A draft or a scheduled post answers 404 to a comment, and
+its preview in the panel shows the thread without the form.
 
 There is no setting for these roles, and a refinement cannot replace the
 views that check them, because it may add routes to this feature but never

@@ -2,7 +2,8 @@
 {# Comments thread partial.                                            #}
 {# Rendered INTO the post detail page (NOT a full page, no extends).   #}
 {# Context: `post`, `comments` (approved, oldest first),               #}
-{#          `cfg` (get_config("comments") -> auto_approve).            #}
+{#          `cfg` (get_config("comments") -> auto_approve),            #}
+{#          `post_is_public` (the post feature's own public check).    #}
 {# ------------------------------------------------------------------ #}
 <section class="section comments-thread">
   <div class="container">
@@ -42,8 +43,14 @@
       {% endfor %}
     </ul>
 
-    {# Comment form — only when the post still accepts comments #}
-    {% if post.comment_status != 'closed' %}
+    {# The form shows only where the comment route takes one, on a post   #}
+    {# the public can read whose comments are open. The preview of a      #}
+    {# draft or of a scheduled post says where the form will be instead.  #}
+    {% if post.comment_status != 'closed' and not post_is_public %}
+      <p class="comment-form__note text-muted" data-comment-form="after-publication">
+        {{ _('Visitors can comment here once the post is public.') }}
+      </p>
+    {% elif post.comment_status != 'closed' %}
       <form class="comment-form"
             method="POST"
             action="{{ url_for('comments.create', post_id=post.id) }}">
@@ -75,7 +82,7 @@
                     required></textarea>
         </div>
 
-        {# Captcha widget (cloudflare / recaptcha) — empty when none installed #}
+        {# Captcha widget (cloudflare / recaptcha), empty when none installed #}
         {% if captcha_widget is defined %}
           {{ captcha_script() }}
           {{ captcha_widget() }}

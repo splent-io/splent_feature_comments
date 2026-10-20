@@ -104,3 +104,7 @@ msgstr "Los comentarios de esta entrada están cerrados."
 #: src/splent_io/splent_feature_comments/routes.py:45
 msgid "Spam check failed, please try again."
 msgstr "La comprobación antispam ha fallado. Inténtalo de nuevo."
+
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:51
+msgid "Visitors can comment here once the post is public."
+msgstr "Los visitantes podrán comentar aquí cuando la entrada sea pública."

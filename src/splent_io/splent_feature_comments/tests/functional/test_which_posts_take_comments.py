@@ -1,20 +1,25 @@
 """A comment is taken only on a post the public can read and that is open.
 
-The form only shows where it belongs, but the route answers any POST, and
-with auto-approve on it published comments on drafts, on scheduled posts
-and on posts whose comments are closed. A post the public cannot read now
-answers 404, as its permalink does, and a closed one refuses the comment
-the way the form refuses the others, with a flash and a redirect back.
-Being signed in changes none of it.
+The route answered any POST, and with auto-approve on it published comments
+on drafts, on scheduled posts and on posts whose comments are closed. A post
+the public cannot read now answers 404, as its permalink does, and a closed
+one refuses the comment the way the form refuses the others, with a flash
+and a redirect back. Being signed in changes none of it.
+
+The form follows the same rule. The panel's preview of a draft or of a
+scheduled post showed it, and sending it answered 404. It now shows only on
+a post the public can read, and the preview says where it will be instead.
 """
 
 from datetime import datetime, timedelta
 
 import pytest
+from flask import url_for
 
 from splent_framework.db import db
 from splent_io.splent_feature_auth.repositories import UserRepository
 from splent_io.splent_feature_comments.models import Comment
+from splent_io.splent_feature_post import build_permalink
 from splent_io.splent_feature_post.models import Post
 
 FORM = {"author_name": "Ana", "content": "Hola"}
@@ -127,3 +132,62 @@ def test_an_open_public_post_takes_the_comment(test_client, visitor):
     assert response.headers["Location"] == REFERRER
     assert _flash_categories(test_client) == ["success"]
     assert _stored(test_client) == [("Ana", True)]
+
+
+NOT_PUBLIC = [
+    {"status": "draft"},
+    {"published_at": datetime.utcnow() + timedelta(days=7)},
+]
+
+# Where the form would be on a post the public cannot read yet.
+FORM_LATER = 'data-comment-form="after-publication"'
+
+
+def _form_action(post_id):
+    return f'action="/comments/{post_id}"'
+
+
+def _page(test_client, post_id, preview=False):
+    app = test_client.application
+    with app.test_request_context():
+        post = db.session.get(Post, post_id)
+        url = (
+            url_for("post.admin_preview", post_id=post_id)
+            if preview
+            else build_permalink(app, post)
+        )
+    response = test_client.get(url)
+    assert response.status_code == 200
+    return response.get_data(as_text=True)
+
+
+@pytest.mark.parametrize("fields", NOT_PUBLIC, ids=["draft", "scheduled"])
+def test_the_preview_of_a_post_the_public_cannot_read_has_no_form(
+    test_client, no_access_policies, fields
+):
+    _visit_as(test_client, "staff")
+    post_id = _post(test_client, **fields)
+    html = _page(test_client, post_id, preview=True)
+    assert "comments-thread" in html
+    assert 'class="comment-form"' not in html
+    assert _form_action(post_id) not in html
+    assert FORM_LATER in html
+
+
+@pytest.mark.parametrize("visitor", VISITORS)
+def test_an_open_public_post_shows_the_form(test_client, visitor):
+    _visit_as(test_client, visitor)
+    post_id = _post(test_client)
+    html = _page(test_client, post_id)
+    assert _form_action(post_id) in html
+    assert FORM_LATER not in html
+
+
+@pytest.mark.parametrize("visitor", VISITORS)
+def test_a_closed_post_shows_no_form(test_client, visitor):
+    _visit_as(test_client, visitor)
+    post_id = _post(test_client, comment_status="closed")
+    html = _page(test_client, post_id)
+    assert "comments-thread" in html
+    assert _form_action(post_id) not in html
+    assert FORM_LATER not in html
