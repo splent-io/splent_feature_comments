@@ -1,8 +1,10 @@
 from flask import render_template, request, url_for
 
+from splent_framework.decorators.decorators import has_role
 from splent_framework.hooks.template_hooks import register_template_hook
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
+from splent_io.splent_feature_comments.routes import PANEL_ROLES
 
 
 def post_comments(post):
@@ -23,6 +25,9 @@ def post_comments(post):
 
 
 def comments_sidebar_link():
+    """Sidebar entry for the moderation screen, with the pending count."""
+    if not has_role(*PANEL_ROLES):
+        return ""
     active = (
         "active"
         if request.endpoint and request.endpoint.startswith("comments.admin")

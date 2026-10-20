@@ -1,6 +1,5 @@
 from flask import flash, redirect, render_template, request, url_for
 from flask_babel import gettext as _
-from flask_login import login_required
 
 from splent_io.splent_feature_comments import comments_bp
 from splent_io.splent_feature_comments.models import Comment
@@ -9,8 +8,12 @@ from splent_io.splent_feature_comments.signals import (
     comment_submitting,
 )
 from splent_framework.db import db
+from splent_framework.decorators.decorators import role_required
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
+
+# Only the panel's accounts moderate the comments (as in the admin dashboard).
+PANEL_ROLES = ("admin", "staff")
 
 comments_service = service_proxy("CommentsService")
 
@@ -60,7 +63,7 @@ def create(post_id):
 # ADMIN — moderation
 # =====================================================================
 @comments_bp.route("/admin/comments", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_index():
     return render_template(
         "comments/admin/list.html", comments=comments_service.all_comments()
@@ -68,7 +71,7 @@ def admin_index():
 
 
 @comments_bp.route("/admin/comments/<int:comment_id>/approve", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_approve(comment_id):
     comment = Comment.query.get_or_404(comment_id)
     comment.approved = True
@@ -78,7 +81,7 @@ def admin_approve(comment_id):
 
 
 @comments_bp.route("/admin/comments/<int:comment_id>/delete", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_delete(comment_id):
     comment = Comment.query.get_or_404(comment_id)
     db.session.delete(comment)
