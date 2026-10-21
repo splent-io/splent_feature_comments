@@ -4,9 +4,9 @@ The moderation screens only asked for a login, so any registered account
 could read every comment with its author's email, approve the ones held
 back and delete the rest, and the sidebar offered the link to everyone.
 Staff and admins get in, a plain account gets 403 and an anonymous visitor
-is sent to log in, while leaving a comment opens without an account.
-Another feature can decide for these screens with an access policy, and the
-sidebar link follows it.
+is sent to log in, while leaving a comment and the thread's styles open
+without an account. Another feature can decide for these screens with an
+access policy, and the sidebar link follows it.
 
 Every test here runs without the access policies other features register at
 startup, so the product's own policies cannot open or close these screens
@@ -17,18 +17,26 @@ import re
 from datetime import datetime, timedelta
 
 import pytest
+from flask import Flask
 from flask_login import login_user
 
 from splent_framework.db import db
 from splent_framework.decorators.decorators import register_access_policy
 from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_auth.repositories import UserRepository
+from splent_io.splent_feature_comments import comments_bp
 from splent_io.splent_feature_comments.models import Comment
 from splent_io.splent_feature_post.models import Post
 
 pytestmark = pytest.mark.usefixtures("no_access_policies")
 
 PACKAGE = "splent_io.splent_feature_comments"
+
+# The start of every feature's package, a refiner's included.
+FEATURE_PACKAGES = "splent_io.splent_feature_"
+
+# A file the blueprint's assets route serves.
+ASSET = {"subfolder": "css", "filename": "comments.css"}
 
 # What a visitor leaves under a post, and the page the form was on.
 VISITOR_FORM = {"author_name": "Ana", "content": "Left without an account"}
@@ -68,9 +76,11 @@ ADMIN_ENDPOINTS = [
 
 # Every other rule the feature serves, open to everyone, what a visitor
 # without an account gets back and, for a POST, what it must have done. The
-# id is replaced with a public post whose comments are open.
+# id is replaced with a public post whose comments are open. The assets
+# route is the framework's and serves the thread's styles to every visitor.
 PUBLIC_ENDPOINTS = [
     ("POST", "/comments/<int:post_id>", 302, _taken_and_back_to_the_post),
+    ("GET", "/comments/<subfolder>/<path:filename>", 200, None),
 ]
 
 
@@ -79,20 +89,37 @@ def _ids(endpoint):
     return f"{method} {rule}"
 
 
-def _served(app):
-    """The rules this feature's own views serve, by the module defining them.
+def _in_package(module):
+    return module == PACKAGE or module.startswith(PACKAGE + ".")
 
-    A refiner adds routes to this blueprint through extends.routes from its
-    own package, and the blueprint's assets route is the framework's, so
-    neither belongs to this feature and neither is classified here.
+
+def _served(app):
+    """(method, rule) for every rule this feature serves.
+
+    A rule counts when its endpoint is on this feature's blueprint or its
+    view lives in this feature's package. The endpoint brings in the assets
+    route, whose view is the framework's BaseBlueprint, and the module
+    brings in any rule the feature adds to the app outside the blueprint.
+    A view from another feature's package is left out even on this
+    blueprint. A refiner adds it through extends.routes, and its own suite
+    classifies it.
     """
     served = set()
     for rule in app.url_map.iter_rules():
         module = getattr(app.view_functions[rule.endpoint], "__module__", "") or ""
-        if module == PACKAGE or module.startswith(PACKAGE + "."):
+        ours = rule.endpoint.startswith(comments_bp.name + ".") or _in_package(module)
+        refined = module.startswith(FEATURE_PACKAGES) and not _in_package(module)
+        if ours and not refined:
             for method in rule.methods - {"HEAD", "OPTIONS"}:
                 served.add((method, rule.rule))
     return served
+
+
+def _address(rule, **values):
+    """The rule with each <converter:name> replaced by values[name]."""
+    return re.sub(
+        r"<(?:[^:>]+:)?([^>]+)>", lambda match: str(values[match.group(1)]), rule
+    )
 
 
 def _account(test_client, email, role):
@@ -153,10 +180,10 @@ def _public_call(test_client, method, rule):
         )
         db.session.add(post)
         db.session.commit()
-        url = re.sub(r"<[^>]+>", str(post.id), rule)
-    return test_client.open(
-        url, method=method, data=VISITOR_FORM, headers={"Referer": REFERRER}
-    )
+        url = _address(rule, post_id=post.id, **ASSET)
+    if method == "POST":
+        return test_client.post(url, data=VISITOR_FORM, headers={"Referer": REFERRER})
+    return test_client.open(url, method=method)
 
 
 def _sidebar_link(test_client, user_id):
@@ -228,6 +255,28 @@ def test_every_route_is_classified(test_app):
     assert not any(rule.startswith("/admin") for _, rule in public)
     assert sorted(served - gated - public) == [], "classify these routes"
     assert sorted((gated | public) - served) == [], "these routes are gone"
+
+
+@pytest.mark.usefixtures("test_app")
+def test_a_view_a_refiner_adds_is_left_to_its_own_suite():
+    """A view from another feature's package on this blueprint is left out.
+
+    The refiner's package starts as this one does, as a refiner's often
+    does, so only this package and its modules count as the feature's own.
+    The feature's views and the assets route stay in.
+    """
+    app = Flask(__name__)
+    app.register_blueprint(comments_bp)
+
+    def refined():
+        return ""
+
+    refined.__module__ = PACKAGE + "_refined.routes"
+    app.add_url_rule("/admin/comments/refined", f"{comments_bp.name}.refined", refined)
+    served = _served(app)
+    assert ("GET", "/admin/comments/refined") not in served
+    assert ("GET", "/admin/comments") in served
+    assert ("GET", "/comments/<subfolder>/<path:filename>") in served
 
 
 @pytest.mark.parametrize(
