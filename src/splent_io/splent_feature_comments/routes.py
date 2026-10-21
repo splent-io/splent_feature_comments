@@ -20,7 +20,7 @@ post_service = service_proxy("PostService")
 
 
 # =====================================================================
-# PUBLIC — submit a comment (rendered into the post via the hook)
+# PUBLIC, submit a comment (rendered into the post via the hook)
 # =====================================================================
 @comments_bp.route("/comments/<int:post_id>", methods=["POST"])
 def create(post_id):
@@ -73,7 +73,7 @@ def create(post_id):
 
 
 # =====================================================================
-# ADMIN — moderation
+# ADMIN, moderation
 # =====================================================================
 @comments_bp.route("/admin/comments", methods=["GET"])
 @role_required(*PANEL_ROLES)

@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Comments thread — styled to match the theme via brand tokens. Loaded through
+   Comments thread, styled to match the theme via brand tokens. Loaded through
    the asset registry (register_asset in init_feature), rendered into the post
    detail via the post.comments hook.
    ══════════════════════════════════════════════════════════════════════════ */
