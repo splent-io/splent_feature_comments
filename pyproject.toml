@@ -46,7 +46,7 @@ hello = { usage = "", help = "Example command, replace it with your own." }
 [tool.splent.contract.requires]
 features = ["post"]
 features_manual = ["post"]
-env_vars = ["COMMENTS_AUTO_APPROVE"]
+env_vars = ["COMMENTS_AUTO_APPROVE", "COMMENTS_MAX_PER_HOUR"]
 signals  = []
 
 [tool.splent.contract.extensible]
@@ -60,3 +60,7 @@ routes    = true
 # Publish new comments immediately instead of holding them for moderation.
 # Also admin-editable in the settings panel, which wins at request time.
 COMMENTS_AUTO_APPROVE = false
+COMMENTS_MAX_PER_HOUR = 10
+
+[tool.splent.config_schema]
+COMMENTS_MAX_PER_HOUR = { type = "int", min = 0, bind = "deploy", help = "Comments one address may post an hour. 0 for no limit." }

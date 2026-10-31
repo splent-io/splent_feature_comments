@@ -22,4 +22,14 @@ class CommentsService(BaseService):
         )
 
     def all_comments(self):
-        return Comment.query.order_by(Comment.created_at.desc()).all()
+        return self._newest_first().all()
+
+    def comments_page(self):
+        """The page of comments the request asks for, newest first."""
+        from splent_framework.pages import page_of
+
+        return page_of(self._newest_first())
+
+    @staticmethod
+    def _newest_first():
+        return Comment.query.order_by(Comment.created_at.desc(), Comment.id.desc())

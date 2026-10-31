@@ -3,20 +3,26 @@ from flask_babel import gettext as _
 
 from splent_io.splent_feature_comments import comments_bp
 from splent_io.splent_feature_comments.models import Comment
-from splent_io.splent_feature_comments.signals import (
-    comment_created,
-    comment_submitting,
-)
+from splent_io.splent_feature_comments.signals import comment_created
 from splent_framework.db import db
 from splent_framework.decorators.decorators import role_required
+from splent_framework.guard import RATE_LIMITED, form_guard
+from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
 
-# Only the panel's accounts moderate the comments (as in the admin dashboard).
-PANEL_ROLES = ("admin", "staff")
 
 comments_service = service_proxy("CommentsService")
 post_service = service_proxy("PostService")
+
+# Comments one address may post an hour (COMMENTS_MAX_PER_HOUR), and the veto
+# of comment-submitting, the signal a captcha listens to.
+comment_guard = form_guard(
+    "comment",
+    "splent_feature_comments",
+    per_address=10,
+    setting="COMMENTS_MAX_PER_HOUR",
+)
 
 
 # =====================================================================
@@ -35,20 +41,18 @@ def create(post_id):
         flash(_("Comments are closed on this post."), "danger")
         return redirect(request.referrer or url_for("post.index"))
 
-    # Let any listener (a captcha provider, a spam filter...) veto the
-    # submission. comments knows nothing about captchas. They connect to
-    # this signal.
-    results = comment_submitting.send(
-        None, post_id=post_id, form=request.form, remoteip=request.remote_addr
-    )
-    if any(value is False for _, value in results):
-        flash(_("Spam check failed, please try again."), "danger")
+    refused = comment_guard.check(post_id=post_id)
+    if refused:
+        if refused.reason == RATE_LIMITED:
+            flash(_("Too many comments from this address. Try again later."), "danger")
+        else:
+            flash(_("Spam check failed, please try again."), "danger")
         return redirect(request.referrer or url_for("post.index"))
 
     name = (request.form.get("author_name") or "").strip()
     content = (request.form.get("content") or "").strip()
     if not (name and content):
-        flash("Name and comment are required.", "danger")
+        flash(_("Name and comment are required."), "danger")
         return redirect(request.referrer or url_for("post.index"))
 
     # Whether a fresh comment goes live at once is an editorial decision, so
@@ -68,7 +72,7 @@ def create(post_id):
     if auto_approve:
         flash(_("Your comment has been published."), "success")
     else:
-        flash("Your comment was submitted and is awaiting moderation.", "success")
+        flash(_("Your comment was submitted and is awaiting moderation."), "success")
     return redirect(request.referrer or url_for("post.index"))
 
 
@@ -78,9 +82,8 @@ def create(post_id):
 @comments_bp.route("/admin/comments", methods=["GET"])
 @role_required(*PANEL_ROLES)
 def admin_index():
-    return render_template(
-        "comments/admin/list.html", comments=comments_service.all_comments()
-    )
+    page = comments_service.comments_page()
+    return render_template("comments/admin/list.html", comments=page.items, page=page)
 
 
 @comments_bp.route("/admin/comments/<int:comment_id>/approve", methods=["POST"])
@@ -89,7 +92,7 @@ def admin_approve(comment_id):
     comment = Comment.query.get_or_404(comment_id)
     comment.approved = True
     db.session.commit()
-    flash("Comment approved.", "success")
+    flash(_("Comment approved."), "success")
     return redirect(url_for("comments.admin_index"))
 
 
@@ -99,5 +102,5 @@ def admin_delete(comment_id):
     comment = Comment.query.get_or_404(comment_id)
     db.session.delete(comment)
     db.session.commit()
-    flash("Comment removed.", "success")
+    flash(_("Comment removed."), "success")
     return redirect(url_for("comments.admin_index"))

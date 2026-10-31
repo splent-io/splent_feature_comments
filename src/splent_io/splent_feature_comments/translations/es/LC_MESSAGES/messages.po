@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-07-30 12:00+0000\n"
+"POT-Creation-Date: 2026-10-31 18:13+0000\n"
 "PO-Revision-Date: 2026-07-30 12:00+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -18,34 +18,72 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+#: src/splent_io/splent_feature_comments/routes.py:41
+msgid "Comments are closed on this post."
+msgstr "Los comentarios de esta entrada están cerrados."
+
+#: src/splent_io/splent_feature_comments/routes.py:47
+msgid "Too many comments from this address. Try again later."
+msgstr ""
+"Se han enviado demasiados comentarios desde esta dirección. Inténtalo más"
+" tarde."
+
+#: src/splent_io/splent_feature_comments/routes.py:49
+msgid "Spam check failed, please try again."
+msgstr "La comprobación antispam ha fallado. Inténtalo de nuevo."
+
+#: src/splent_io/splent_feature_comments/routes.py:55
+msgid "Name and comment are required."
+msgstr "El nombre y el comentario son obligatorios."
+
+#: src/splent_io/splent_feature_comments/routes.py:73
+msgid "Your comment has been published."
+msgstr "Tu comentario se ha publicado."
+
+#: src/splent_io/splent_feature_comments/routes.py:75
+msgid "Your comment was submitted and is awaiting moderation."
+msgstr "Tu comentario se ha enviado y espera moderación."
+
+#: src/splent_io/splent_feature_comments/routes.py:95
+msgid "Comment approved."
+msgstr "Comentario aprobado."
+
+#: src/splent_io/splent_feature_comments/routes.py:105
+msgid "Comment removed."
+msgstr "Comentario eliminado."
+
 #: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:3
 #: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:9
-#: src/splent_io/splent_feature_comments/templates/comments/thread.html:10
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:12
 msgid "Comments"
 msgstr "Comentarios"
 
-#: src/splent_io/splent_feature_comments/templates/comments/thread.html:39
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:41
 msgid "No comments yet. Be the first!"
 msgstr "Todavía no hay comentarios. ¡Sé el primero!"
 
 #: src/splent_io/splent_feature_comments/templates/comments/thread.html:51
+msgid "Visitors can comment here once the post is public."
+msgstr "Los visitantes podrán comentar aquí cuando la entrada sea pública."
+
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:60
 msgid "Name"
 msgstr "Nombre"
 
-#: src/splent_io/splent_feature_comments/templates/comments/thread.html:60
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:69
 msgid "Email (optional)"
 msgstr "Email (opcional)"
 
 #: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:28
-#: src/splent_io/splent_feature_comments/templates/comments/thread.html:68
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:77
 msgid "Comment"
 msgstr "Comentario"
 
-#: src/splent_io/splent_feature_comments/templates/comments/thread.html:83
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:92
 msgid "Post comment"
 msgstr "Publicar comentario"
 
-#: src/splent_io/splent_feature_comments/templates/comments/thread.html:87
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:97
 msgid "Comments are moderated before appearing."
 msgstr "Los comentarios se moderan antes de publicarse."
 
@@ -77,34 +115,19 @@ msgstr "aprobado"
 msgid "pending"
 msgstr "pendiente"
 
-#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:58
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:59
 msgid "Approve"
 msgstr "Aprobar"
 
-#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:65
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:63
 msgid "Delete this comment?"
 msgstr "¿Eliminar este comentario?"
 
-#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:67
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:68
 msgid "Delete"
 msgstr "Eliminar"
 
-#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:75
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:76
 msgid "No comments yet."
 msgstr "Todavía no hay comentarios."
 
-#: src/splent_io/splent_feature_comments/routes.py:69
-msgid "Your comment has been published."
-msgstr "Tu comentario se ha publicado."
-
-#: src/splent_io/splent_feature_comments/routes.py:35
-msgid "Comments are closed on this post."
-msgstr "Los comentarios de esta entrada están cerrados."
-
-#: src/splent_io/splent_feature_comments/routes.py:45
-msgid "Spam check failed, please try again."
-msgstr "La comprobación antispam ha fallado. Inténtalo de nuevo."
-
-#: src/splent_io/splent_feature_comments/templates/comments/thread.html:51
-msgid "Visitors can comment here once the post is public."
-msgstr "Los visitantes podrán comentar aquí cuando la entrada sea pública."
