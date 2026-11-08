@@ -1,0 +1,130 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-10-31 18:13+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: src/splent_io/splent_feature_comments/routes.py:41
+msgid "Comments are closed on this post."
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/routes.py:47
+msgid "Too many comments from this address. Try again later."
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/routes.py:49
+msgid "Spam check failed, please try again."
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/routes.py:55
+msgid "Name and comment are required."
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/routes.py:73
+msgid "Your comment has been published."
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/routes.py:75
+msgid "Your comment was submitted and is awaiting moderation."
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/routes.py:95
+msgid "Comment approved."
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/routes.py:105
+msgid "Comment removed."
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:3
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:9
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:12
+msgid "Comments"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:41
+msgid "No comments yet. Be the first!"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:51
+msgid "Visitors can comment here once the post is public."
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:60
+msgid "Name"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:69
+msgid "Email (optional)"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:28
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:77
+msgid "Comment"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:92
+msgid "Post comment"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/thread.html:97
+msgid "Comments are moderated before appearing."
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:10
+msgid "Moderate comments submitted by visitors."
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:27
+msgid "Author"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:29
+msgid "Date"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:30
+msgid "Status"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:31
+msgid "Actions"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:47
+msgid "approved"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:49
+msgid "pending"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:59
+msgid "Approve"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:63
+msgid "Delete this comment?"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:68
+msgid "Delete"
+msgstr ""
+
+#: src/splent_io/splent_feature_comments/templates/comments/admin/list.html:76
+msgid "No comments yet."
+msgstr ""
+
