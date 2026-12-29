@@ -11,15 +11,7 @@
   </header>
 
   {# Flash messages #}
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      <div class="admin-flashes">
-        {% for category, message in messages %}
-          <div class="alert alert-{{ category }}">{{ message }}</div>
-        {% endfor %}
-      </div>
-    {% endif %}
-  {% endwith %}
+  {{ flashes() }}
 
   <table class="table">
     <thead>
@@ -60,14 +52,7 @@
                 </button>
               </form>
             {% endif %}
-            <form data-confirm-tone="danger" data-confirm="{{ _('Delete this comment?') }}" method="POST"
-                  action="{{ url_for('comments.admin_delete', comment_id=c.id) }}"
-                  class="d-inline">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn btn-sm btn-danger">
-                {{ _('Delete') }}
-              </button>
-            </form>
+            {{ delete_button(url_for('comments.admin_delete', comment_id=c.id), question=_('Delete this comment?'), label=_('Delete')) }}
           </td>
         </tr>
       {% else %}

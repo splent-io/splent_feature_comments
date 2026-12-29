@@ -13,15 +13,8 @@
     </h2>
 
     {# Flash messages #}
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="comments-thread__flashes">
-          {% for category, message in messages %}
-            <div class="alert alert-{{ category }}">{{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    {% endwith %}
+    {% set notices = flashes() %}
+    {% if notices %}<div class="comments-thread__flashes">{{ notices }}</div>{% endif %}
 
     {# Comment list #}
     <ul class="comments-list">
