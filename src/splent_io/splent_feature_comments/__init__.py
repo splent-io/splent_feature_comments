@@ -30,7 +30,3 @@ def init_feature(app):
         ],
         icon="message-square",
     )
-
-
-def inject_context_vars(app):
-    return {}
