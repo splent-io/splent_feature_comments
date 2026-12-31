@@ -47,7 +47,7 @@ def create(post_id):
             flash(_("Spam check failed, please try again."), "danger")
         return redirect(request.referrer or url_for("post.index"))
 
-    name = (request.form.get("author_name") or "").strip()
+    name = (request.form.get("author_name") or "").strip()[:128]
     content = (request.form.get("content") or "").strip()
     if not (name and content):
         flash(_("Name and comment are required."), "danger")
@@ -60,7 +60,7 @@ def create(post_id):
     comments_service.submit(
         post_id=post_id,
         author_name=name,
-        author_email=(request.form.get("author_email") or "").strip(),
+        author_email=(request.form.get("author_email") or "").strip()[:255],
         content=content,
         approved=auto_approve,
     )

@@ -58,12 +58,14 @@ def test_create_holds_the_comment_for_moderation(test_client):
     post_id = _create_post(app)
     try:
         response = test_client.post(
-            f"/comments/{post_id}", data={"author_name": "Ana", "content": "Hola"}
+            f"/comments/{post_id}", data={"author_name": "Ana" * 99, "content": "Hola"}
         )
         assert response.status_code == 302
         with app.app_context():
             comment = Comment.query.filter_by(post_id=post_id).one()
             assert not comment.approved
+            # What its column holds, whatever a script sends.
+            assert len(comment.author_name) == 128
     finally:
         app.config["TURNSTILE_SECRET_KEY"] = previous_secret
 
