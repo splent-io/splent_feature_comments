@@ -2,11 +2,9 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from flask_babel import gettext as _
 
 from splent_io.splent_feature_comments import comments_bp
-from splent_io.splent_feature_comments.models import Comment
-from splent_io.splent_feature_comments.signals import comment_created
-from splent_framework.db import db
 from splent_framework.decorators.decorators import role_required
 from splent_framework.guard import RATE_LIMITED, form_guard
+from splent_framework.pages import page_of
 from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
@@ -59,16 +57,13 @@ def create(post_id):
     # it is read at request time through the declarative settings (panel
     # value first, COMMENTS_AUTO_APPROVE second, off by default).
     auto_approve = get_config("comments").get("auto_approve", False)
-    comment = Comment(
+    comments_service.submit(
         post_id=post_id,
         author_name=name,
         author_email=(request.form.get("author_email") or "").strip(),
         content=content,
         approved=auto_approve,
     )
-    db.session.add(comment)
-    db.session.commit()
-    comment_created.send(None, comment=comment)
     if auto_approve:
         flash(_("Your comment has been published."), "success")
     else:
@@ -82,16 +77,15 @@ def create(post_id):
 @comments_bp.route("/admin/comments", methods=["GET"])
 @role_required(*PANEL_ROLES)
 def admin_index():
-    page = comments_service.comments_page()
+    page = page_of(comments_service.newest_first())
     return render_template("comments/admin/list.html", comments=page.items, page=page)
 
 
 @comments_bp.route("/admin/comments/<int:comment_id>/approve", methods=["POST"])
 @role_required(*PANEL_ROLES)
 def admin_approve(comment_id):
-    comment = Comment.query.get_or_404(comment_id)
-    comment.approved = True
-    db.session.commit()
+    if comments_service.approve(comment_id) is None:
+        abort(404)
     flash(_("Comment approved."), "success")
     return redirect(url_for("comments.admin_index"))
 
@@ -99,8 +93,7 @@ def admin_approve(comment_id):
 @comments_bp.route("/admin/comments/<int:comment_id>/delete", methods=["POST"])
 @role_required(*PANEL_ROLES)
 def admin_delete(comment_id):
-    comment = Comment.query.get_or_404(comment_id)
-    db.session.delete(comment)
-    db.session.commit()
+    if not comments_service.delete(comment_id):
+        abort(404)
     flash(_("Comment removed."), "success")
     return redirect(url_for("comments.admin_index"))

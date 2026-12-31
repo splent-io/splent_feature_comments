@@ -1,5 +1,5 @@
-from splent_io.splent_feature_comments.models import Comment
 from splent_io.splent_feature_comments.repositories import CommentsRepository
+from splent_io.splent_feature_comments.signals import comment_created
 from splent_framework.services.BaseService import BaseService
 
 
@@ -8,28 +8,24 @@ class CommentsService(BaseService):
         super().__init__(CommentsRepository())
 
     def approved_for(self, post_id):
-        return (
-            Comment.query.filter_by(post_id=post_id, approved=True)
-            .order_by(Comment.created_at.asc())
-            .all()
-        )
+        return self.repository.approved_for(post_id)
 
     def pending(self):
-        return (
-            Comment.query.filter_by(approved=False)
-            .order_by(Comment.created_at.desc())
-            .all()
-        )
+        return self.repository.pending()
 
     def all_comments(self):
-        return self._newest_first().all()
+        return self.newest_first().all()
 
-    def comments_page(self):
-        """The page of comments the request asks for, newest first."""
-        from splent_framework.pages import page_of
+    def newest_first(self):
+        """The query of every comment, for a screen to page."""
+        return self.repository.newest_first()
 
-        return page_of(self._newest_first())
+    def submit(self, **values):
+        """Store a comment and tell whoever listens."""
+        comment = self.create(**values)
+        comment_created.send(None, comment=comment)
+        return comment
 
-    @staticmethod
-    def _newest_first():
-        return Comment.query.order_by(Comment.created_at.desc(), Comment.id.desc())
+    def approve(self, comment_id):
+        """The comment, now published, or None when there is none."""
+        return self.update(comment_id, approved=True)
